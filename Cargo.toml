@@ -11,6 +11,8 @@ aes-gcm = "0.10"
 sha2 = "0.10"
 hkdf = "0.12"
 rand = "0.8"
+qrcode = "0.14"
+png = "0.17"
 
 [dev-dependencies]
 hex = "0.4"
