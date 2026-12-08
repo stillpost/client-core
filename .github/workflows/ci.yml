@@ -12,6 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - run: cargo test
-      - run: cargo build --release
-      - run: cargo clippy -- -D warnings
+      # A dependency's cmake crate predates CMake 4's policy cleanup.
+      - run: CMAKE_POLICY_VERSION_MINIMUM=3.5 cargo test
+      - run: CMAKE_POLICY_VERSION_MINIMUM=3.5 cargo build --release
+      - run: CMAKE_POLICY_VERSION_MINIMUM=3.5 cargo clippy -- -D warnings
