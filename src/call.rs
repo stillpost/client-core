@@ -25,10 +25,8 @@ use webrtc::peer_connection::configuration::RTCConfiguration;
 use webrtc::peer_connection::peer_connection_state::RTCPeerConnectionState;
 use webrtc::peer_connection::sdp::session_description::RTCSessionDescription;
 use webrtc::peer_connection::RTCPeerConnection;
-use webrtc::rtp::packet::Packet as RtpPacket;
 use webrtc::rtp_transceiver::rtp_codec::RTCRtpCodecCapability;
 use webrtc::track::track_local::track_local_static_sample::TrackLocalStaticSample;
-use webrtc::track::track_local::TrackLocal;
 
 use crate::sframe::{self, SFrameKey};
 
@@ -81,7 +79,7 @@ struct Shared {
 
 impl Shared {
     fn encrypt_frame(&self, payload: &[u8]) -> Option<Vec<u8>> {
-        let mut keys = self.keys.lock().ok()?;
+        let keys = self.keys.lock().ok()?;
         let key = keys.send.clone()?;
         let ctr = self.ctr.fetch_add(1, Ordering::SeqCst);
         sframe::encrypt(&key, ctr, payload, &[]).ok()

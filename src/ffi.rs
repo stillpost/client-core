@@ -5,7 +5,7 @@
 
 use std::collections::HashMap;
 use std::ffi::{c_char, c_void, CStr};
-use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::panic::catch_unwind;
 use std::ptr;
 use std::sync::atomic::Ordering;
 
@@ -32,8 +32,12 @@ fn guarded<T>(f: impl FnOnce() -> T + std::panic::UnwindSafe) -> Option<T> {
 }
 
 /// SVG (UTF-8, no NUL) for a payload, or null.
+///
+/// # Safety
+///
+/// `payload` must point to a valid NUL-terminated UTF-8 string, or be null.
 #[no_mangle]
-pub extern "C" fn sptc_qr_svg(payload: *const c_char) -> *mut SptcBuf {
+pub unsafe extern "C" fn sptc_qr_svg(payload: *const c_char) -> *mut SptcBuf {
     let Some(payload) = guarded(|| unsafe { CStr::from_ptr(payload) }.to_str().ok().map(str::to_string)).flatten() else {
         return ptr::null_mut();
     };
@@ -46,8 +50,12 @@ pub extern "C" fn sptc_qr_svg(payload: *const c_char) -> *mut SptcBuf {
 }
 
 /// `size × size` RGBA PNG for a payload, or null.
+///
+/// # Safety
+///
+/// `payload` must point to a valid NUL-terminated UTF-8 string, or be null.
 #[no_mangle]
-pub extern "C" fn sptc_qr_png(payload: *const c_char, size: u32) -> *mut SptcBuf {
+pub unsafe extern "C" fn sptc_qr_png(payload: *const c_char, size: u32) -> *mut SptcBuf {
     let Some(payload) = guarded(|| unsafe { CStr::from_ptr(payload) }.to_str().ok().map(str::to_string)).flatten() else {
         return ptr::null_mut();
     };
@@ -63,8 +71,12 @@ pub extern "C" fn sptc_qr_png(payload: *const c_char, size: u32) -> *mut SptcBuf
 
 /// Creates a call leg and returns its handle (0 on failure). `ice` is
 /// the relay's ICE_SERVERS body, or an empty string for host candidates.
+///
+/// # Safety
+///
+/// `ice` must point to a valid NUL-terminated UTF-8 string, or be null.
 #[no_mangle]
-pub extern "C" fn sptc_call_create(ice: *const c_char) -> u64 {
+pub unsafe extern "C" fn sptc_call_create(ice: *const c_char) -> u64 {
     let Some(ice) = guarded(|| unsafe { CStr::from_ptr(ice) }.to_str().ok().map(str::to_string)).flatten() else {
         return 0;
     };
@@ -81,16 +93,24 @@ pub extern "C" fn sptc_call_create(ice: *const c_char) -> u64 {
 }
 
 /// The gathered offer SDP (ICE inside the SDP, §16.7), or null.
+///
+/// # Safety
+///
+/// `handle` must be a handle returned by `sptc_call_create` and not yet closed.
 #[no_mangle]
-pub extern "C" fn sptc_call_offer(handle: u64) -> *mut SptcBuf {
+pub unsafe extern "C" fn sptc_call_offer(handle: u64) -> *mut SptcBuf {
     guarded(|| with_call(handle, |e| e.offer().map(|s| pack(s.into_bytes()))))
         .flatten()
         .unwrap_or(std::ptr::null_mut())
 }
 
 /// Answers a received offer; returns the gathered answer SDP, or null.
+///
+/// # Safety
+///
+/// `handle` must be live; `remote_sdp` must point to a valid NUL-terminated UTF-8 string, or be null.
 #[no_mangle]
-pub extern "C" fn sptc_call_answer(handle: u64, remote_sdp: *const c_char) -> *mut SptcBuf {
+pub unsafe extern "C" fn sptc_call_answer(handle: u64, remote_sdp: *const c_char) -> *mut SptcBuf {
     let Some(sdp) = guarded(|| unsafe { CStr::from_ptr(remote_sdp) }.to_str().ok().map(str::to_string)).flatten() else {
         return std::ptr::null_mut();
     };
@@ -100,8 +120,12 @@ pub extern "C" fn sptc_call_answer(handle: u64, remote_sdp: *const c_char) -> *m
 }
 
 /// The offerer consumes the peer's answer.
+///
+/// # Safety
+///
+/// `handle` must be live; `remote_sdp` must point to a valid NUL-terminated UTF-8 string, or be null.
 #[no_mangle]
-pub extern "C" fn sptc_call_set_answer(handle: u64, remote_sdp: *const c_char) -> i32 {
+pub unsafe extern "C" fn sptc_call_set_answer(handle: u64, remote_sdp: *const c_char) -> i32 {
     let Some(sdp) = guarded(|| unsafe { CStr::from_ptr(remote_sdp) }.to_str().ok().map(str::to_string)).flatten() else {
         return -1;
     };
@@ -112,8 +136,12 @@ pub extern "C" fn sptc_call_set_answer(handle: u64, remote_sdp: *const c_char) -
 
 /// Media keys (§16.4): `my_kid` encrypts, `peer_kid` decrypts; the
 /// secret is the call secret from the offer (32 octets, hex).
+///
+/// # Safety
+///
+/// `handle` must be live; `secret_hex` must point to a valid NUL-terminated UTF-8 string, or be null.
 #[no_mangle]
-pub extern "C" fn sptc_call_set_keys(handle: u64, my_kid: u64, peer_kid: u64, secret_hex: *const c_char) -> i32 {
+pub unsafe extern "C" fn sptc_call_set_keys(handle: u64, my_kid: u64, peer_kid: u64, secret_hex: *const c_char) -> i32 {
     let Some(hex) = guarded(|| unsafe { CStr::from_ptr(secret_hex) }.to_str().ok().map(str::to_string)).flatten() else {
         return -1;
     };
@@ -136,8 +164,12 @@ pub extern "C" fn sptc_call_set_keys(handle: u64, my_kid: u64, peer_kid: u64, se
 }
 
 /// Microphone PCM in (mono 48 kHz little-endian i16).
+///
+/// # Safety
+///
+/// `pcm` must point to `samples` readable Int16 values.
 #[no_mangle]
-pub extern "C" fn sptc_call_push_mic(handle: u64, pcm: *const i16, samples: usize) -> i32 {
+pub unsafe extern "C" fn sptc_call_push_mic(handle: u64, pcm: *const i16, samples: usize) -> i32 {
     if pcm.is_null() {
         return -1;
     }
@@ -150,8 +182,12 @@ pub extern "C" fn sptc_call_push_mic(handle: u64, pcm: *const i16, samples: usiz
 }
 
 /// Decoded peer PCM out; returns samples written, -1 on a bad handle.
+///
+/// # Safety
+///
+/// `out` must be writable for `max_samples` Int16 values.
 #[no_mangle]
-pub extern "C" fn sptc_call_pull_speaker(handle: u64, out: *mut i16, max_samples: usize) -> isize {
+pub unsafe extern "C" fn sptc_call_pull_speaker(handle: u64, out: *mut i16, max_samples: usize) -> isize {
     if out.is_null() {
         return -1;
     }
@@ -182,8 +218,12 @@ pub extern "C" fn sptc_call_state(handle: u64) -> i32 {
 }
 
 /// Closes the leg and drops it from the registry.
+///
+/// # Safety
+///
+/// `handle` must be a handle returned by `sptc_call_create` and not yet closed.
 #[no_mangle]
-pub extern "C" fn sptc_call_close(handle: u64) {
+pub unsafe extern "C" fn sptc_call_close(handle: u64) {
     if let Ok(mut calls) = CALLS.lock() {
         if let Some(e) = calls.remove(&handle) {
             e.close();
@@ -203,8 +243,12 @@ static CALLS: std::sync::LazyLock<std::sync::Mutex<HashMap<u64, crate::call::Cal
     std::sync::LazyLock::new(|| std::sync::Mutex::new(HashMap::new()));
 
 /// Releases a buffer any QR function returned. Null is fine.
+///
+/// # Safety
+///
+/// `buf` must be a pointer returned by this library, or null.
 #[no_mangle]
-pub extern "C" fn sptc_free_buf(buf: *mut SptcBuf) {
+pub unsafe extern "C" fn sptc_free_buf(buf: *mut SptcBuf) {
     if buf.is_null() {
         return;
     }
@@ -217,5 +261,9 @@ pub extern "C" fn sptc_free_buf(buf: *mut SptcBuf) {
 }
 
 /// Kept for callers that hold an opaque handle they no longer need.
+///
+/// # Safety
+///
+/// `p` must be a pointer this library returned, or null.
 #[no_mangle]
-pub extern "C" fn sptc_free(_p: *mut c_void) {}
+pub unsafe extern "C" fn sptc_free(_p: *mut c_void) {}
