@@ -1,7 +1,10 @@
 [package]
-name = "spt-client-core"
+name = "stillpost-client-core"
 version = "0.1.0"
 edition = "2021"
+license = "Apache-2.0"
+description = "Shared Stillpost client pieces: SFrame media encryption for calls, brand-stamped QR codes, and the C FFI surface the native clients link against."
+repository = "https://github.com/stillpost/client-core"
 
 [lib]
 crate-type = ["staticlib", "cdylib", "rlib"]

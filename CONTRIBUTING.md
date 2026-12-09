@@ -9,7 +9,7 @@ that nobody has to ask how something is done.
 
 | Repo | Language | Role |
 |---|---|---|
-| `protocol` | Rust | The wire protocol: the SPT/1 specifications and the reference core (`stillpost-core`) that seals and opens letters |
+| `protocol` | Rust | The wire protocol: the SPT/1 specifications and the reference crate (`stillpost`) that seals and opens letters |
 | `relay` | Go | The server that holds sealed letters until their recipients collect them |
 | `client-core` | Rust | The media core shared by native clients: SFrame, the call engine, QR codes |
 | `client-web` | Svelte | The browser client (wasm core) |
