@@ -13,6 +13,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       # A dependency's cmake crate predates CMake 4's policy cleanup.
-      - run: CMAKE_POLICY_VERSION_MINIMUM=3.5 cargo test
-      - run: CMAKE_POLICY_VERSION_MINIMUM=3.5 cargo build --release
-      - run: CMAKE_POLICY_VERSION_MINIMUM=3.5 cargo clippy -- -D warnings
+      # The opus objects must carry the clients' deployment target, and
+      # builds must not depend on a system Homebrew opus (hermetic CI).
+      - run: MACOSX_DEPLOYMENT_TARGET=14.0 OPUS_NO_PKG_CONFIG=1 CMAKE_POLICY_VERSION_MINIMUM=3.5 cargo test
+      - run: MACOSX_DEPLOYMENT_TARGET=14.0 OPUS_NO_PKG_CONFIG=1 CMAKE_POLICY_VERSION_MINIMUM=3.5 cargo build --release
+      - run: MACOSX_DEPLOYMENT_TARGET=14.0 OPUS_NO_PKG_CONFIG=1 CMAKE_POLICY_VERSION_MINIMUM=3.5 cargo clippy -- -D warnings
