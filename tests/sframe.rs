@@ -1,7 +1,7 @@
 //! RFC 9605 Appendix C vectors for suite 0x0005 (the web's sframe.test.ts),
 //! plus header forms and fail-closed checks.
 
-use spt_client_core::sframe::*;
+use stillpost_client_core::sframe::*;
 
 fn h(s: &str) -> Vec<u8> {
     (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap()).collect()

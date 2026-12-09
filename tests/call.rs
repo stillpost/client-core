@@ -2,7 +2,7 @@
 //! both ways through opus and SFrame. The whole media path of §16.7,
 //! before any native client touches it.
 
-use spt_client_core::call::{CallEngine, CallState};
+use stillpost_client_core::call::{CallEngine, CallState};
 
 fn tone(seed: f64, n: usize) -> Vec<i16> {
     (0..n).map(|i| ((seed + i as f64 * 0.05).sin() * 8000.0) as i16).collect()
@@ -46,7 +46,7 @@ fn leg_round_trip() {
     // opus decode and stay silent.
     let mut b_heard = 0i64;
     let mut a_heard = 0i64;
-    for tick in 0..150u32 {
+    for _ in 0..150u32 {
         a.push_mic(&tone(0.0, 960));
         b.push_mic(&tone(1.7, 960));
         std::thread::sleep(std::time::Duration::from_millis(20));

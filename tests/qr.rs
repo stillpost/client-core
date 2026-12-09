@@ -1,7 +1,7 @@
 //! The QR renderer: mark geometry matches the canonical vector, level H
 //! error correction, and the mark's card knocks modules out cleanly.
 
-use spt_client_core::qr;
+use stillpost_client_core::qr;
 
 
 #[test]
