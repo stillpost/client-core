@@ -2,7 +2,11 @@
 
 ## Unreleased
 
-- No changes.
+- The crate is renamed `stillpost-client-core`; publication is deferred (a
+  new shared client library replaces it for the next protocol).
+- CI: tests on every push, a clippy-clean FFI surface, and release artifacts
+  built and attached on tags.
+- Specification tags use the spec's own naming; drafts get no tag.
 
 ## 0.2.1 — 2026-12-03
 
